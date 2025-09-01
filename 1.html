@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <style>
+    body {
+  margin: 0;
+  padding: 0;
+  background: whitesmoke;
+  margin: auto;
+  ;
+  font-family: sans-serif;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.game-container {
+  text-align: center;
+  padding: 32px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  width: 500px;
+  height: auto;
+  background-color: #63bfdd;
+  margin: auto;
+  margin-top: 50px;
+  border: 2px solid white;
+
+}
+
+
+
+h1 {
+  font-size: 3rem;
+  margin-bottom: 10px;
+  font-style: italic;
+}
+
+.status {
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+  padding: 32px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(14, 109, 153, 0.3);
+  background-color: #63bfdd;
+
+  border: 2px solid white;
+
+}
+
+.score-board p {
+  margin: 5px 0;
+  font-size: 1rem;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 80px);
+  gap: 10px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.cell {
+  width: 80px;
+  height: 80px;
+  background-color: #f0f0f0;
+  color: #333;
+  font-size: 2rem;
+  font-weight: bold;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cell:hover {
+  background-color: #d0d0d0;
+}
+
+.new-game-btn {
+  background-color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 30px;
+  color: #0e5c75;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.new-game-btn:hover {
+  transform: scale(1.05);
+}
+
+/* Modal Styling */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  color: #333;
+  box-shadow: 0 0 20px #ff416c;
+}
+
+.modal-content h2 {
+  margin-bottom: 20px;
+}
+
+.modal-content button {
+  background: linear-gradient(to right, #ff416c, #ff4b2b);
+  border: none;
+  color: white;
+  padding: 10px 25px;
+  border-radius: 25px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.score-board {
+  padding: 32px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px hsl(195, 46%, 46%);
+  ;
+  background-color: #63bfdd;
+
+  border: 2px solid white;
+
+
+}
+
+  </style>
+  
+</head>
+
+<body>
+  <div class="game-container">
+    <h1>Tic Tac Toe</h1>
+    <div class="status">Current Player: <span id="currentPlayer">X</span></div>
+
+    <div class="score-board">
+      <p>Player X: <span id="scoreX">0</span></p>
+      <p>Draws: <span id="scoreDraw">0</span></p>
+      <p>Player O: <span id="scoreO">0</span></p>
+    </div>
+
+    <div class="board" id="board">
+      <!-- 9 cells will be added by JS -->
+    </div>
+
+    <button class="new-game-btn" onclick="resetGame()">New Game</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="resultModal">
+    <div class="modal-content">
+      <h2 id="winnerText">Player X Wins!</h2>
+      <button onclick="closeModal()">Play Again</button>
+    </div>
+  </div>
+
+  <script> 
+    //get references to html elements by there id
+const board = document.getElementById('board');
+const currentPlayerDisplay = document.getElementById('currentPlayer');
+const resultModal = document.getElementById('resultModal');
+const winnerText = document.getElementById('winnerText');
+const scoreX = document.getElementById('scoreX');
+const scoreO = document.getElementById('scoreO');
+const scoreDraw = document.getElementById('scoreDraw');
+//game state varabiles
+let currentPlayer = 'X';
+let gameActive = true;
+let gameState = ['', '', '', '', '', '', '', '', ''];
+let scores = { X: 0, O: 0, draw: 0 };
+//  create or reset the game board
+function createBoard() {
+  board.innerHTML = '';
+  gameState = ['', '', '', '', '', '', '', '', ''];
+  gameActive = true;
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement('div');
+    cell.classList.add('cell');
+    cell.dataset.index = i;
+    cell.addEventListener('click', handleClick);
+    board.appendChild(cell);
+  }
+  currentPlayerDisplay.textContent = currentPlayer;
+}
+//called when a cell is clicked
+function handleClick(e) {
+  const index = e.target.dataset.index;
+  if (!gameActive || gameState[index]) return;
+
+  gameState[index] = currentPlayer;
+  e.target.textContent = currentPlayer;
+
+  if (checkWinner()) {
+    gameActive = false;
+    showModal("${currentPlayer} Wins!");
+    scores[currentPlayer]++;
+    updateScores();
+  } else if (!gameState.includes('')) {
+    gameActive = false;
+    showModal("It's a Draw!");
+    scores.draw++;
+    updateScores();
+  } else {
+    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+    currentPlayerDisplay.textContent = currentPlayer;
+  }
+}
+// check if there a winner
+function checkWinner() {
+  const winPatterns = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+    [0, 3, 6], [1, 4, 7], [2, 5, 8], // cols
+    [0, 4, 8], [2, 4, 6]           // diags
+  ];
+  return winPatterns.some(pattern => {
+    const [a, b, c] = pattern;
+    return gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c];
+  });
+}
+// show ppopup model with result message
+function showModal(message) {
+  winnerText.textContent = message;
+  resultModal.style.display = 'flex';
+}
+//close the  popup  model and restart bord
+function closeModal() {
+  resultModal.style.display = 'none';
+  createBoard();
+}
+//reset the entir game scores included
+function resetGame() {
+  scores = { X: 0, O: 0, draw: 0 };
+  updateScores();
+  createBoard();
+}
+//update the scorbord value in the html
+function updateScores() {
+  scoreX.textContent = scores.X;
+  scoreO.textContent = scores.O;
+  scoreDraw.textContent = scores.draw;
+}
+//start the game for the first time
+createBoard();
+
+  </script>
+</body>
+
+</html>
